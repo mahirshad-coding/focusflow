@@ -1,4 +1,4 @@
-const CACHE_NAME = 'focusflow-v71';
+const CACHE_NAME = 'focusflow-v72';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -64,8 +64,72 @@ self.addEventListener('fetch', (event) => {
         });
         return networkResponse;
       })
-      .catch(() => {
-        return caches.match(event.request);
+      .catch(async () => {
+        const cached = await caches.match(event.request, { ignoreSearch: true });
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return Response.error();
       })
+  );
+});
+
+// Background Sync: notify open clients to sync pending changes when connectivity returns
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'focusflow-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ includeUncontrolled: true, type: 'window' }).then((clients) => {
+        clients.forEach((client) => client.postMessage({ type: 'BACKGROUND_SYNC' }));
+      })
+    );
+  }
+});
+
+// Periodic Sync: keep core shell fresh in the background
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'focusflow-refresh') {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) =>
+        Promise.all(
+          ['./index.html', './manifest.json'].map((url) =>
+            fetch(url).then((res) => (res.ok ? cache.put(url, res) : null)).catch(() => null)
+          )
+        )
+      )
+    );
+  }
+});
+
+// Push Notifications: display incoming reminders/updates and open app on tap
+self.addEventListener('push', (event) => {
+  let payload = { title: 'FocusFlow', body: 'Time to check in on your focus goals!' };
+  if (event.data) {
+    try {
+      payload = { ...payload, ...event.data.json() };
+    } catch {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      data: { url: './index.html' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './index.html';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
   );
 });
