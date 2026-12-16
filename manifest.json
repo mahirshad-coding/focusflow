@@ -5,6 +5,15 @@
   "description": "Adaptive focus and work tracker comparing target vs actual hours with predictive suggestions, streaks, to-do list, and notes.",
   "start_url": "./index.html",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "tabbed", "standalone"],
+  "tab_strip": {
+    "home_tab": {
+      "url": "./index.html"
+    },
+    "new_tab_button": {
+      "url": "./index.html?quick=true"
+    }
+  },
   "orientation": "any",
   "categories": ["productivity", "utilities"],
   "background_color": "#030712",
@@ -83,5 +92,32 @@
   ],
   "edge_side_panel": {
     "preferred_width": 400
-  }
+  },
+  "widgets": [
+    {
+      "name": "FocusFlow Quick Status",
+      "short_name": "FocusFlow",
+      "description": "Quick access to your FocusFlow daily focus tracker.",
+      "tag": "focusflow-widget",
+      "template": "focusflow-widget-template",
+      "ms_ac_template": "./widget-template.json",
+      "data": "./widget-template.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "./icon-512.png",
+          "sizes": "512x512",
+          "label": "FocusFlow Widget"
+        }
+      ],
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ],
+      "auth": false,
+      "update": 86400
+    }
+  ]
 }

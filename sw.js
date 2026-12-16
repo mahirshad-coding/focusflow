@@ -133,3 +133,19 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+// Widgets: handle widget install events on supported platforms (Windows 11)
+self.addEventListener('widgetinstall', (event) => {
+  event.waitUntil(
+    self.widgets.updateByTag(event.widget.definition.tag, {
+      template: JSON.stringify({
+        type: 'AdaptiveCard',
+        version: '1.5',
+        body: [
+          { type: 'TextBlock', text: 'FocusFlow', weight: 'Bolder', size: 'Medium' },
+          { type: 'TextBlock', text: 'Ready to lock in and protect your streak.', wrap: true }
+        ]
+      })
+    }).catch(() => null)
+  );
+});
