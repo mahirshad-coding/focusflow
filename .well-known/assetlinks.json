@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.mahirshad_coding.focusflow",
+      "sha256_cert_fingerprints": [
+        "D9:92:6B:6F:90:02:00:50:0F:5C:A2:3E:38:7D:A2:96:AB:99:CC:96:26:A4:31:F7:52:AD:96:5A:B4:72:8A:9F"
+      ]
+    }
+  }
+]
