@@ -1,4 +1,4 @@
-const CACHE_NAME = 'focusflow-v72';
+const CACHE_NAME = 'focusflow-v73';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
